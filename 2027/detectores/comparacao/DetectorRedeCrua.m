@@ -24,7 +24,7 @@ methods
         limiar = 0.5;
         if numel(varargin) == 2, limiar = varargin{2}; end     % 'Threshold', valor
         lado = d.InputSize(1);
-        x = im2single(imresize(imagem, [lado lado]));
+        x = single(imresize(imagem, [lado lado])) / 255;    % igual ao im2single para uint8
         y = predict(d.Network, x);
         if isa(y, 'dlarray'), y = extractdata(y); end
         y = squeeze(double(gather(y)));
