@@ -1,50 +1,131 @@
-# Detectores
+# Detectores de 2026
 
-Todos os detectores de objetos que a equipe já usou no ARM Challenge, reunidos para comparação. São **cópias**: os originais continuam em `2025/` e `2026/`, porque os projetos de lá dependem deles.
+Detectores de objetos usados no simulador do ARM Challenge em 2026, como usá-los no MATLAB e como medir se eles acertam o tipo do objeto.
 
-O método proposto para comparar os detectores está em [AVALIACAO.md](AVALIACAO.md).
+- `codigo_2026/`: cópias, sem alteração, do código que está em `2026/`.
+- `avaliacao/`: funções para abrir um detector e medir o acerto de tipo. O método está em [AVALIACAO.md](AVALIACAO.md).
+- `pesos/`: crie esta pasta e baixe para ela os arquivos do Drive da equipe. O git a ignora.
 
-## Pastas
+Status: a contagem de acertos foi testada no GNU Octave com um detector falso. Nenhum detector foi executado no MATLAB por aqui.
 
-| Pasta | O que detecta | Entrada | Origem |
+## Os detectores
+
+| Detector | Arquivos | Data | Imagens no dataset de treino |
 |---|---|---|---|
-| `1_yolox_cor_2025` | YOLOX *small*, só `Bottle` e `Can` | imagem RGB do Gazebo | `2026/Códigos RoboIME`, `2025/Detecção com Yolo` |
-| `2_yolox_profundidade_2025` | detector `shapeDetector` | profundidade normalizada, repetida em 3 canais | `2025/Detecção com Yolo` |
-| `3_camera_real_2025` | latas, garrafas, marcadores, spam e cubos (classes em `LabelsARM.mat`) e posição 3D | RGB e profundidade da RealSense, 640×480 | `2025/Código real`, `2025/Detecção com Yolo` |
-| `4_pointpillars_2025` | só `Can`; inclui também a tentativa sem rede neural, por ICP | nuvem de pontos | `2025/detector por Nuvens de Pontos` |
-| `5_simulador_2026` | YOLOv8 com 8 classes, tipo, posição, estado e ângulo | RGB e profundidade do Simulink, 1280×720 | `2026/RoboCup_ARM`, `2026/Códigos RoboIME` |
+| `meuDetectorTreinado`, o que o `detector_pt.m` usa | `.mat`, 239 MB | 04/05/2026 | não sabemos |
+| YOLOv8m `treino_v1` | `best.pt` 52 MB, `best.onnx` 104 MB | 06/05/2026 | 16, pela hora do treino (não confirmado) |
+| YOLOv8x `treino_pesado_v1` | `best.pt` 137 MB, `best.onnx` 273 MB | 06/05/2026 | 55 |
+| YOLOv8s `treino_pesado_v1` | `best.pt` 23 MB, `best.onnx` 45 MB | 08/05/2026, 05h27 UTC | 377 |
+| YOLOv8s `treino_pesado_v1` | `best.pt` 23 MB, `best.onnx` 45 MB | 08/05/2026, 15h19 UTC | 594 |
 
-As 8 classes do YOLOv8 são, em ordem: `blue_cube`, `bottle`, `can`, `green_cube`, `marker`, `purple_cube`, `red_cube`, `spam`.
+O número de imagens inclui as de validação. Os YOLOv8 conhecem 8 classes, nesta ordem: `blue_cube`, `bottle`, `can`, `green_cube`, `marker`, `purple_cube`, `red_cube`, `spam`.
 
-## Pesos treinados
+O Roboflow também tem dois YOLO26s treinados com o mesmo dataset. Eles não estão no Drive.
 
-Só o `Color_Detector.mat` está no repositório. Os demais estão no Drive da equipe. Baixe cada um para a pasta indicada; o `.gitignore` evita que os grandes sejam enviados por engano.
+O `Color_Detector.mat`, que aparece em `2026/Códigos RoboIME`, ficou de fora: é de abril de 2025 e só conhece lata e garrafa.
 
-| Arquivo | Tamanho | Data | Pasta de destino |
-|---|---|---|---|
-| `Color_Detector.mat` | 34 MB | 30/04/2025 | já está em `1_yolox_cor_2025` |
-| `Depth_Detector.mat` | 95 MB | 30/04/2025 | `2_yolox_profundidade_2025` |
-| `DetectorARMChallenge.mat` | 203 MB | 19/07/2025 | `3_camera_real_2025` |
-| `DetectorARMChallenge2.mat` | 203 MB | 20/07/2025 | `3_camera_real_2025` |
-| `Detector_teste.mat` (PointPillars) | 85 kB | 01/07/2025 | `4_pointpillars_2025` |
-| `Detectores.mat` (PointPillars) | 81 kB | 05/07/2025 | `4_pointpillars_2025` |
-| `meuDetectorTreinado.mat` | 239 MB | 04/05/2026 | `5_simulador_2026` |
-| YOLOv8m `treino_v1` (`best.pt`, `best.onnx`) | 52 / 104 MB | 06/05/2026 | `5_simulador_2026/yolov8m_0605` |
-| YOLOv8x `treino_pesado_v1` | 137 / 273 MB | 06/05/2026 | `5_simulador_2026/yolov8x_0605` |
-| YOLOv8s `treino_pesado_v1` | 23 / 45 MB | 08/05/2026, 05h27 UTC | `5_simulador_2026/yolov8s_0805a` |
-| YOLOv8s `treino_pesado_v1` | 23 / 45 MB | 08/05/2026, 15h19 UTC | `5_simulador_2026/yolov8s_0805b` |
+## Como usar no MATLAB
 
-O `detector_pt.m` de 2026 usa o `meuDetectorTreinado.mat`.
+Todo detector funciona do mesmo jeito: entra uma imagem RGB e saem três listas, com uma linha por objeto encontrado.
 
-## Cuidados
+```matlab
+[caixas, scores, classes] = detect(detector, imagem);
+```
 
-- **Não use `addpath(genpath(...))` nesta pasta.** Há dois `detector_pt.m` com assinaturas diferentes (pastas 1 e 5), e o MATLAB usaria o primeiro que encontrasse. Adicione uma pasta por vez.
-- Os códigos foram copiados sem alteração e ainda têm caminhos absolutos dos computadores antigos (`C:\Users\...`).
-- Os códigos das pastas 1, 2 e 4 leem a câmera por ROS. Para usá-los no Simulink é preciso trocar só a leitura da imagem.
+- `caixas`: `[x y largura altura]` em pixels, com `x` e `y` no canto superior esquerdo.
+- `scores`: confiança de 0 a 1.
+- `classes`: nome do objeto, como `can` ou `bottle`.
 
-## O que ficou de fora
+O que muda é como se obtém o `detector`, que depende do arquivo.
 
-- `2025/Detecção com Yolo/treinamento`: as classes do dataset (`cam10PratoC`, `recordings1`...) são de outro projeto.
-- `ARM_2025_Calibration.mat`, coletores de dados, backups `.asv` e notebooks de estudo.
-- Os detectores do repositório `visao-computacional`, que são de outras competições.
-- Os blocos de detecção dentro do `RoboCup_ARM.slx`, que só chamam os detectores acima.
+### 1. Arquivo `.mat`: o caminho mais simples
+
+O detector já está salvo como objeto do MATLAB.
+
+```matlab
+addpath('avaliacao')
+detector = carregar_detector('pesos/meuDetectorTreinado.mat');
+
+imagem = imread('teste.png');
+[caixas, scores, classes] = detect(detector, imagem, Threshold=0.6);
+
+figure
+imshow(insertObjectAnnotation(imagem, 'rectangle', caixas, ...
+       string(classes) + ": " + string(round(scores, 2))))
+```
+
+Precisa da Computer Vision Toolbox, da Deep Learning Toolbox e do pacote que criou o detector. Para saber qual é, rode `class(detector)`. Se for `yoloxObjectDetector`, instale a *Automated Visual Inspection Library* (até a R2026a) ou a *Visual Inspection Toolbox* com o add-on de YOLOX (a partir da R2026b).
+
+### 2. Arquivo `.onnx`: importar o YOLOv8
+
+A MathWorks mantém um repositório que transforma o ONNX do YOLOv8 em um detector com `detect`.
+
+1. Instale a Computer Vision Toolbox, a Deep Learning Toolbox e o *Deep Learning Toolbox Converter for ONNX Model Format*. O repositório pede R2024a ou mais novo.
+2. Baixe o [Pretrained-YOLOv8-Network-For-Object-Detection](https://github.com/matlab-deep-learning/Pretrained-YOLOv8-Network-For-Object-Detection).
+3. Importe e salve em `.mat`, para não importar toda vez:
+
+```matlab
+addpath('avaliacao')
+addpath('C:\caminho\Pretrained-YOLOv8-Network-For-Object-Detection')
+
+detector = carregar_detector('pesos/yolov8x_0605/best.onnx');
+save('pesos/yolov8x_0605.mat', 'detector', '-v7.3')
+```
+
+O repositório precisa continuar no path também quando você abrir esse `.mat`.
+
+Dois cuidados com o código antigo:
+
+- O `importar_detector.m` salva a variável com o nome `det`, mas o `detector_pt.m` procura `detector`. Trocar só o arquivo dá erro. O exemplo acima já salva com o nome certo.
+- O `conversor_onnx_mat.m` salva a rede crua, não um detector. A saída dela ainda precisaria ser convertida em caixas, então use o caminho acima.
+
+### 3. Arquivo `.pt`: chamar o Python
+
+O MATLAB não abre `.pt`. Quem abre é o pacote `ultralytics`, do Python. Este caminho também serve para o YOLO26, que o repositório acima não cobre.
+
+```matlab
+pyenv(Version="C:\caminho\python.exe", ExecutionMode="OutOfProcess")   % uma vez por sessão
+
+modelo  = py.ultralytics.YOLO('pesos/yolov8x_0605/best.pt');
+saida   = cell(modelo.predict('teste.png', pyargs('conf', 0.6)));
+achados = saida{1}.boxes;
+
+xyxy   = double(achados.xyxy.cpu().numpy());            % [x1 y1 x2 y2]
+caixas = [xyxy(:,1:2), xyxy(:,3:4) - xyxy(:,1:2)];      % formato do MATLAB
+scores = double(achados.conf.cpu().numpy())';
+indice = double(achados.cls.cpu().numpy())' + 1;        % o Python conta do zero
+```
+
+Use um Python em que `pip install ultralytics` já tenha sido feito e que seja compatível com a sua versão do MATLAB. O `detector_pt.m` tem, comentada, outra versão disso que grava a imagem em disco e chama o Python por `system`. Ela carrega o modelo de novo a cada imagem, o que é lento.
+
+### 4. Dentro do Simulink
+
+É como o `RoboCup_ARM.slx` funciona hoje. O bloco *MATLAB Function* não gera código para o detector, então chama uma função comum do MATLAB:
+
+```matlab
+function tipo = achar_tipo(rgb)
+coder.extrinsic('detector_pt')
+tipo = 0;                          % fixa o tamanho da saída antes da chamada
+pos = zeros(1,3); estado = 0; angulo = 0;
+[tipo, pos, estado, angulo] = detector_pt(zeros(1,3), rgb, zeros(720,1280));
+end
+```
+
+O exemplo mostra só a forma da chamada. No modelo entram a posição da garra e a profundidade de verdade.
+
+Dentro do `detector_pt.m`:
+
+1. O detector é aberto uma vez só, porque está em uma variável `persistent`. Depois de trocar o `.mat`, rode `clear detector_pt`.
+2. Ele descarta o que tem score menor que 0,6 e fica **só com o objeto de maior score**.
+3. Ele converte a classe em um número, o tipo:
+
+| Tipo | Objeto |
+|---|---|
+| 1 | lata |
+| 2 | garrafa |
+| 3 | spam |
+| 4 | marcador |
+| 5 | cubo verde ou roxo |
+| 6 | cubo azul ou vermelho |
+
+Para testar outro detector no robô, salve-o em um `.mat` com a variável `detector` e mude o nome do arquivo em `modelPath`. O `detector_pt.m` também tem caminhos `C:\Users\ROBOIME5\...` para os modelos 3D, que precisam ser ajustados em outro computador.
