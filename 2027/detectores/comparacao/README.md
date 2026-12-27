@@ -21,6 +21,14 @@ r = comparar_pt_mat('C:\pesos\best.pt', 'C:\pesos\best.onnx', 'C:\imagens');
 
 O script importa o `.onnx`, salva `best_matlab.mat` na mesma pasta e testa esse `.mat`. Para testar um `.mat` pronto, passe-o no lugar do `.onnx`. Se o MATLAB não achar o Python, passe o caminho: `comparar_pt_mat(pt, onnx, imagens, 0.6, 'C:\...\python.exe')`.
 
+## Testar vários modelos e os dois caminhos
+
+```matlab
+resumo = testar_todos('C:\pesos', 'C:\imagens');
+```
+
+`C:\pesos` tem uma subpasta por modelo, com o `.pt` e o `.onnx`. Cada `.onnx` precisa de um nome diferente. O teste roda primeiro o importador da MathWorks e depois o caminho do `conversor_onnx_mat.m`, que estica a imagem. Como o conversor salva só a rede, o `DetectorRedeCrua.m` transforma a saída dela em caixas.
+
 ## Ler o resultado
 
 | Linha | Sem perda | Se der diferente |

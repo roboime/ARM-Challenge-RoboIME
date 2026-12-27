@@ -34,7 +34,7 @@ fprintf('1/3 Rodando o .pt no Python em %d imagens...\n', n);
 [detPt, classes, entradaPt, msPt] = rodar_python(python, arquivoPt, imagens);
 
 fprintf('2/3 Abrindo o detector do MATLAB...\n');
-detector = abrir_detector(modelo, classes);
+detector = abrir_detector(modelo, classes, entradaPt);
 conferir_modelo(detector, classes, entradaPt);
 
 fprintf('3/3 Rodando o detector do MATLAB...\n');
@@ -170,7 +170,11 @@ entrada = v(1);
 ms = v(2);
 end
 
-function detector = abrir_detector(modelo, classes)
+function detector = abrir_detector(modelo, classes, entradaPt)
+if isa(modelo, 'function_handle')       % monta o detector com as classes do .pt
+    detector = modelo(classes, entradaPt);
+    return
+end
 if ~ischar(modelo) && ~isa(modelo, 'string')
     detector = modelo;
     return
