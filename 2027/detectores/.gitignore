@@ -1,0 +1,7 @@
+# Pesos grandes ficam no Drive da equipe (o GitHub recusa arquivos acima de 100 MB)
+*.pt
+*.onnx
+Depth_Detector.mat
+DetectorARMChallenge.mat
+DetectorARMChallenge2.mat
+meuDetectorTreinado.mat
