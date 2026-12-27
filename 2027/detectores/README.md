@@ -47,7 +47,10 @@ addpath('avaliacao')
 detector = carregar_detector('pesos/meuDetectorTreinado.mat');
 
 imagem = imread('teste.png');
-[caixas, scores, classes] = detect(detector, imagem, Threshold=0.6);
+[caixas, scores, classes] = detect(detector, imagem);
+
+bons = scores >= 0.6;              % o mesmo corte do detector_pt.m
+caixas = caixas(bons, :);  scores = scores(bons);  classes = classes(bons);
 
 figure
 imshow(insertObjectAnnotation(imagem, 'rectangle', caixas, ...
@@ -73,6 +76,8 @@ save('pesos/yolov8x_0605.mat', 'detector', '-v7.3')
 ```
 
 O repositório precisa continuar no path também quando você abrir esse `.mat`.
+
+Neste detector, a opção `Threshold` do `detect` não tem efeito: o repositório corta sempre em 0,5, valor fixo em `+helper/postprocess.m`. Filtre pelos `scores` depois do `detect`, como no exemplo do `.mat`.
 
 Dois cuidados com o código antigo:
 

@@ -9,6 +9,7 @@ function r = avaliar_tipo(detector, pastaTeste, pastasTreino, limiarScore)
 %   pastasTreino células com as pastas já usadas no treino (train e valid).
 %                Imagens de mesmo nome são puladas, porque o detector já as viu.
 %   limiarScore  score mínimo. O padrão é 0.6, o mesmo do detector_pt.m.
+%                Abaixo de 0.5 não tem efeito no YOLOv8 importado do ONNX.
 %
 %   Tipos, iguais aos do detector_pt.m:
 %   1 lata, 2 garrafa, 3 spam, 4 marcador, 5 cubo verde/roxo, 6 cubo azul/vermelho
@@ -51,6 +52,13 @@ for k = 1:numel(imagens)
     tiposReais = reshape(tipoDaClasse(classesReais), [], 1);
 
     [caixas, scores, rotulos] = detect(detector, img, 'Threshold', limiarScore);
+    % O YOLOv8 importado ignora Threshold e corta sempre em 0.5, então o corte é
+    % refeito aqui para valer igual em todos os detectores.
+    passa   = scores >= limiarScore;
+    caixas  = caixas(passa, :);
+    scores  = scores(passa);
+    rotulos = rotulos(passa);
+
     [conhecida, indice] = ismember(lower(cellstr(rotulos)), classes);
     if ~all(conhecida)
         desconhecidos = cellstr(rotulos);
