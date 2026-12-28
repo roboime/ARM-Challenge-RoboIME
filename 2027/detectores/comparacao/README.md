@@ -42,4 +42,20 @@ O `meuDetectorTreinado.mat` não tem um `.pt` conhecido. Compará-lo com um `bes
 
 O script serve para YOLOv8. O repositório da MathWorks não foi feito para o YOLO26.
 
-Status: o lado do Python foi executado, e a comparação foi testada no GNU Octave com um detector falso. Falta rodar no MATLAB.
+## Resultado no MATLAB R2026b (28/12/2026)
+
+Quatro YOLOv8 de 2026, 56 imagens de 1280x720 com 320 objetos, score mínimo 0,6.
+
+| | v8m 06/05 | v8x 06/05 | v8s 08/05 05h27 | v8s 08/05 15h19 |
+|---|---|---|---|---|
+| Objetos achados, `.pt` | 69,1% | 73,4% | 36,9% | 37,2% |
+| Objetos achados, conversor (imagem esticada) | 50,3% | 64,1% | 31,6% | 28,1% |
+| Objetos achados, mesma rede sem esticar | 68,8% | 72,5% | 36,6% | 37,5% |
+| Mesmo alvo do robô, conversor | 48,2% | 58,9% | 42,9% | 39,3% |
+| Mesmo alvo do robô, sem esticar | 87,5% | 92,9% | 96,4% | 94,6% |
+
+- A perda vem de esticar a imagem. Com a mesma entrada, a rede no MATLAB e o ONNX no Python deram o mesmo resultado (diferença de score até 0,00001, em 3 imagens por modelo).
+- O teste sem esticar foi feito à parte e ainda não está nesta pasta.
+- O `importYOLOv8Model` da MathWorks falha nos quatro modelos: `Layer "images_BatchSizeVerifier" does not exist`.
+- O `.mat` do conversor precisa da pasta `+nome` criada na importação, no path. Sem ela, o `predict` dá erro.
+- Não use a tabela para escolher o melhor modelo: quase todas as imagens já foram usadas no treino ou na validação de pelo menos um deles.
