@@ -1,0 +1,4 @@
+# Pesos ficam fora do git: o repositório é público e o GitHub recusa arquivos acima de 100 MB
+*.pt
+*.onnx
+*.mat
