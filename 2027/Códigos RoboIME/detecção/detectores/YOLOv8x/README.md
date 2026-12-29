@@ -7,7 +7,7 @@ Detector treinado em 06/05/2026 com 55 imagens do simulador (inclui validação)
 | `best.pt` | 137 MB | Python, com o pacote `ultralytics` |
 | `best.onnx` | 273 MB | MATLAB, com `importNetworkFromONNX` |
 
-**Status:** os dois arquivos ainda não estão nesta pasta. Eles passam do limite de 100 MB por arquivo do GitHub e ficam no Drive da equipe.
+Os dois arquivos ficam fora do git. Baixe-os do Drive da equipe e coloque-os nesta pasta.
 
 Classes, nesta ordem: `blue_cube`, `bottle`, `can`, `green_cube`, `marker`, `purple_cube`, `red_cube`, `spam`.
 
