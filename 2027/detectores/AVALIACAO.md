@@ -34,6 +34,8 @@ Com 30 objetos de um tipo, a margem de erro ainda é grande: 90% de acerto pode 
 
 ## Como rodar
 
+> No R2026b, a importação dos `.onnx` falha (veja o README). Por enquanto, este código só pode funcionar com detectores em `.mat`.
+
 ```matlab
 addpath('avaliacao')
 addpath('C:\caminho\Pretrained-YOLOv8-Network-For-Object-Detection')   % para os YOLOv8

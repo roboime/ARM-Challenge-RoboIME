@@ -6,7 +6,7 @@ Detectores de objetos usados no simulador do ARM Challenge em 2026, como usá-lo
 - `avaliacao/`: funções para abrir um detector e medir o acerto de tipo. O método está em [AVALIACAO.md](AVALIACAO.md).
 - `pesos/`: crie esta pasta e baixe para ela os arquivos do Drive da equipe. O git a ignora.
 
-Status: a contagem de acertos foi testada no GNU Octave com um detector falso. Nenhum detector foi executado no MATLAB por aqui.
+Status: a contagem de acertos foi testada no GNU Octave com um detector falso. As funções de `avaliacao/` ainda não rodaram no MATLAB.
 
 ## Os detectores
 
@@ -61,6 +61,8 @@ Precisa da Computer Vision Toolbox, da Deep Learning Toolbox e do pacote que cri
 
 ### 2. Arquivo `.onnx`: importar o YOLOv8
 
+> **Não funciona no R2026b.** No teste de 28/12/2026, o `importYOLOv8Model` falhou nos quatro YOLOv8 com `Layer "images_BatchSizeVerifier" does not exist`. Enquanto isso não for resolvido, use o `.pt` pelo Python (item 3). A rede importada com `importNetworkFromONNX` rodou e ficou quase igual ao `.pt`, desde que a imagem mantenha a proporção.
+
 A MathWorks mantém um repositório que transforma o ONNX do YOLOv8 em um detector com `detect`.
 
 1. Instale a Computer Vision Toolbox, a Deep Learning Toolbox e o *Deep Learning Toolbox Converter for ONNX Model Format*. O repositório pede R2024a ou mais novo.
@@ -82,7 +84,7 @@ Neste detector, a opção `Threshold` do `detect` não tem efeito: o repositóri
 Dois cuidados com o código antigo:
 
 - O `importar_detector.m` salva a variável com o nome `det`, mas o `detector_pt.m` procura `detector`. Trocar só o arquivo dá erro. O exemplo acima já salva com o nome certo.
-- O `conversor_onnx_mat.m` salva a rede crua, não um detector. A saída dela ainda precisaria ser convertida em caixas, então use o caminho acima.
+- O `conversor_onnx_mat.m` salva a rede crua, não um detector. A saída dela ainda precisa ser convertida em caixas. Ele também estica a imagem de 1280×720 para 640×640, o que fez o detector achar menos objetos no teste.
 
 ### 3. Arquivo `.pt`: chamar o Python
 
